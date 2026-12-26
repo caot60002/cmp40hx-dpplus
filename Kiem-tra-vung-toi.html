@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra chi tiết vùng tối</title>
+<style>
+  body { margin: 0; background: #121212; color: #ddd; font: 17px/1.5 "Segoe UI", sans-serif; }
+  main { max-width: 1150px; margin: 5vh auto; padding: 0 4vw; }
+  h1 { font-size: 1.4rem; font-weight: 600; }
+  .ramp { display: grid; grid-template-columns: repeat(10, 1fr); text-align: center; margin: 1.5rem 0; }
+  .patch { height: 23vh; margin-bottom: 0.4rem; }
+  .light .patch { height: 14vh; }
+  .light { background: #ddd; color: #222; }
+  p { max-width: 75ch; }
+</style>
+<main>
+  <h1>Kiểm tra chi tiết vùng tối</h1>
+  <p>Nhấn F11 để xem toàn màn hình. So sánh các ô 0, 8, 16 và 24. Ô 16 và 24 nên sáng hơn ô 0. Các ô sát mức 0 có thể khó phân biệt.</p>
+  <div class="ramp" id="dark"></div>
+  <p>Nếu các ô từ 0 đến 16 đều đen và các ô từ 235 đến 255 đều trắng, dải tín hiệu có thể đang bị thu hẹp.</p>
+  <div class="ramp light" id="light"></div>
+</main>
+<script>
+  function ramp(id, levels) {
+    const row = document.getElementById(id);
+    for (const level of levels) {
+      const cell = document.createElement('div');
+      const patch = document.createElement('div');
+      patch.className = 'patch';
+      patch.style.backgroundColor = 'rgb(' + [level, level, level].join(',') + ')';
+      cell.append(patch, String(level));
+      row.append(cell);
+    }
+  }
+  ramp('dark', [0, 4, 8, 12, 16, 20, 24, 32, 48, 64]);
+  ramp('light', [192, 208, 224, 230, 235, 239, 243, 247, 251, 255]);
+</script>
+</html>

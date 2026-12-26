@@ -1,0 +1,32 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <AssemblyName>CMP40HX-DPPlus</AssemblyName>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <LangVersion>12.0</LangVersion>
+    <CodePage>65001</CodePage>
+    <Deterministic>true</Deterministic>
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms" />
+    <Compile Include="Card.cs" />
+    <Compile Include="DPPlus.cs" />
+    <Compile Include="One.cs" />
+    <EmbeddedResource Include="obj\profiles\V19.bin" LogicalName="V19.bin" />
+    <EmbeddedResource Include="obj\profiles\V19_DPPLUS.bin" LogicalName="V19_DPPLUS.bin" />
+  </ItemGroup>
+  <Target Name="PrepareImages" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(V19)' == ''" Text="Cần đường dẫn tới V19.bin. Dùng .\build.ps1 -V19 &lt;đường dẫn&gt;." />
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\prepare_images.py&quot; &quot;$(V19)&quot;" />
+  </Target>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
