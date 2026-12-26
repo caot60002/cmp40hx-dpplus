@@ -5,12 +5,57 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Text;
+using System.Web.Script.Serialization;
 
 internal static class One
 {
 	public const string V19 = "V19.bin";
 
 	public const string Plus = "V19_DPPLUS.bin";
+	public const string StockDevice = "1F0B";
+	public const string SwappedDevice = "1F07";
+	private const string PciPrefix = @"PCI\VEN_10DE&DEV_";
+	private const string AsusBoard = "&SUBSYS_88041043";
+
+	private static readonly Regex AsusInstance = new Regex(
+		"^" + Regex.Escape(PciPrefix) + "(1F0B|1F07|1F06)" + AsusBoard + @"&REV_A1\\[^\\]+\z",
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+	public static string DeviceCode(string instance)
+	{
+		return AsusInstance.Match(instance ?? "").Groups[1].Value.ToUpperInvariant();
+	}
+
+	public static bool MatchesDriver(string match, string device)
+	{
+		if (device == StockDevice)
+			return Eq(match, PciPrefix + StockDevice);
+		if (device != SwappedDevice)
+			return false;
+		string pattern = "^" + Regex.Escape(PciPrefix + device) +
+			"(?:" + AsusBoard + "(?:&REV_A1)?)?(?:&CC_0302(?:00)?)?\\z";
+		return Regex.IsMatch(match ?? "", pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+	}
+
+	public static bool BackupMatches(byte[] backup, string device)
+	{
+		if (backup == null || backup.Length == 0 || backup.Length > 16384)
+			return false;
+		var serializer = new JavaScriptSerializer { MaxJsonLength = 16384, RecursionLimit = 8 };
+		var values = serializer.Deserialize<Dictionary<string, string>>(Encoding.UTF8.GetString(backup));
+		if (values == null || values.Count == 0)
+			return false;
+		return values.TryGetValue("$device", out string saved)
+			? device == SwappedDevice && saved == "MUYwNw==" // Cyridd stores []byte("1F07") as base64 JSON.
+			: device == StockDevice;
+	}
+
+	public static bool IsAsusDisplayGpu(uint device, uint subsystem, uint revision)
+	{
+		return (device == 0x1f0b10de || device == 0x1f0710de) &&
+			subsystem == 0x88041043 && revision == 0xa1;
+	}
 
 	public static readonly Dictionary<string, string> Hashes = new Dictionary<string, string>
 	{
@@ -103,10 +148,14 @@ internal static class One
 
 	public static bool IsIdentity(string id, int bus, int addr, string[] hardware)
 	{
-		if (id != null && Regex.IsMatch(id, "^PCI\\\\VEN_10DE&DEV_(1F07|1F0B|1F06)&SUBSYS_88041043&REV_A1\\\\[^\\\\]+$", RegexOptions.IgnoreCase) && ValidLocation(bus, addr) && hardware != null)
-		{
-			return hardware.Any((string h) => Regex.IsMatch(h, "&CC_03(?:00|02)(?:00)?$", RegexOptions.IgnoreCase));
-		}
-		return false;
+		string device = DeviceCode(id);
+		if (device.Length == 0 || !ValidLocation(bus, addr) || hardware == null)
+			return false;
+		if (device == StockDevice)
+			return hardware.Any(h => Regex.IsMatch(h, "&CC_03(?:00|02)(?:00)?$", RegexOptions.IgnoreCase));
+		string prefix = PciPrefix + device + "&";
+		var deviceIds = hardware.Where(h => h.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+		return deviceIds.Any(h => Regex.IsMatch(h, "&CC_0302(?:00)?$", RegexOptions.IgnoreCase)) &&
+			!deviceIds.Any(h => Regex.IsMatch(h, "&CC_0300(?:00)?$", RegexOptions.IgnoreCase));
 	}
 }

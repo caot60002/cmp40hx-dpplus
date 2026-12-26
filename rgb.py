@@ -55,8 +55,8 @@ def primary_40hx(api) -> int:
     require_success("GetPCIIdentifiers", get_pci(
         gpu, ct.byref(device), ct.byref(subsystem), ct.byref(revision), ct.byref(external)
     ))
-    if (device.value, subsystem.value, revision.value) != (0x1F0B10DE, 0x88041043, 0xA1):
-        raise RuntimeError("Màn hình chính phải kết nối với ASUS CMP 40HX 1F0B REV A1.")
+    if device.value not in (0x1F0B10DE, 0x1F0710DE) or (subsystem.value, revision.value) != (0x88041043, 0xA1):
+        raise RuntimeError("Màn hình chính phải kết nối với ASUS CMP 40HX 1F0B hoặc 1F07 REV A1.")
     return display.value
 
 

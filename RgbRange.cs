@@ -75,8 +75,8 @@ internal sealed class RgbRange : IDisposable
         Check(primary(out uint id), "Đọc màn hình chính");
         Check(gpuForDisplay(id, out IntPtr gpu, out _), "Đọc GPU");
         Check(pci(gpu, out uint device, out uint subsystem, out uint revision, out _), "Đọc PCI");
-        One.Need(device == 0x1f0b10de && subsystem == 0x88041043 && revision == 0xa1,
-            "Hãy đặt màn hình nối với ASUS CMP 40HX 1F0B làm màn hình chính.");
+        One.Need(One.IsAsusDisplayGpu(device, subsystem, revision),
+            "Hãy đặt màn hình nối với ASUS CMP 40HX 1F0B hoặc 1F07 làm màn hình chính.");
         return id;
     }
 

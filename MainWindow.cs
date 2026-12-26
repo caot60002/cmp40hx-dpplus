@@ -13,7 +13,7 @@ internal sealed class MainWindow : Form
 
     public MainWindow()
     {
-        Text = "CMP 40HX DP++  •  v1.0.0";
+        Text = "CMP 40HX DP++  •  v1.1.0";
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
@@ -25,7 +25,7 @@ internal sealed class MainWindow : Form
         ForeColor = Color.FromArgb(25, 41, 54);
 
         AddLabel("ASUS CMP 40HX  •  J1 DisplayPort", 18, 30, true);
-        AddLabel("Cần Cyridd 3.2.0 với V19 đã bật trên ID 1F0B.", 51, 28);
+        AddLabel("Cần Cyridd 3.2.0 với V19 cho ID 1F0B hoặc 1F07.", 51, 28);
         profile = AddLabel("", 82, 48);
         enable = AddButton("Bật DP++", 22, 137, () => ChangeProfile(true));
         restore = AddButton("Khôi phục V19", 284, 137, () => ChangeProfile(false));

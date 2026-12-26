@@ -2,9 +2,11 @@
 
 Chuyển ASUS CMP 40HX sang cấu hình DP++ để dùng cáp DisplayPort → HDMI thụ động ở cổng J1. Công cụ đi kèm kiểm tra và chỉnh dải RGB khi hình bị mất chi tiết ở cả vùng tối và vùng sáng.
 
-**[Tải bản Windows x64 v1.0.0](https://github.com/caot60002/cmp40hx-dpplus/releases/download/v1.0.0/CMP40HX-DPPlus-v1.0.0-win-x64.zip)** · [Ghi chú phát hành và SHA-256](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.0.0)
+**[Tải v1.1.0 thử nghiệm cho 1F0B và 1F07](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.1.0)** · [Bản ổn định v1.0.0 cho 1F0B](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.0.0)
 
-Giải nén ZIP và chạy `CMP40HX-DPPlus.exe`. Bản này cần Windows 11 x64, .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0. Công cụ dùng V19 có sẵn trong Registry. Bạn có thể dùng giao diện để bật DP++, khôi phục V19 và chỉnh RGB mà không cần Python hoặc Visual Studio.
+Giải nén ZIP và chạy `CMP40HX-DPPlus.exe`. Ứng dụng cần Windows 11 x64, .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0. Công cụ dùng V19 có sẵn trong Registry. Bạn có thể dùng giao diện để bật DP++, khôi phục V19 và chỉnh RGB mà không cần Python hoặc Visual Studio.
+
+Bản **v1.1.0** thêm ID **`1F07`** đã swap cho ASUS CMP 40HX. Dùng profile V19 do Cyridd cài cho chính ID này. Chức năng bật DP++ và khôi phục V19 đã qua thử nghiệm Registry. Tín hiệu thực trên `1F07` còn cần xác nhận trên màn hình.
 
 ## Cấu hình đã thử
 
@@ -24,12 +26,12 @@ Kết quả trên chỉ áp dụng cho cấu hình đã thử. Các màn hình k
 
 ## Chuẩn bị
 
-1. Dùng [Cyridd 3.2.0](https://github.com/Cyridd/cmpunlocker/releases/tag/v3.2.0) để cài EFI FULL, giữ ID `1F0B` và bật **Experimental ASUS video outputs** với V19. Giữ một GPU dự phòng để vào Windows nếu mất hình.
+1. Dùng Cyridd 3.2.0 để cài EFI FULL và bật **Experimental ASUS video outputs** với V19 cho ID đang chạy. Với `1F07`, giữ DEVID swap hiện có và hoàn tất **Check display setup** trước khi dùng DP++. Giữ một GPU dự phòng để vào Windows nếu mất hình. [Cyridd 3.2.0](https://github.com/Cyridd/cmpunlocker/releases/tag/v3.2.0)
 2. Nếu chưa có `V19.bin`, tạo từ bản sao VBIOS gốc của chính card theo [hướng dẫn Cyridd](https://github.com/Cyridd/cmpunlocker/blob/v3.2.0/windows/README.md#experimental-asus-display-output). Giữ tệp ngoài repo. **Chỉ sử dụng VBIOS qua Registry. Không flash lên chip.**
 
 ## Bật DP++ và hoàn tác
 
-Chạy `CMP40HX-DPPlus.exe` bằng quyền quản trị. Công cụ tìm đúng một card ASUS `1F0B`, đối chiếu khóa driver và bản sao của Cyridd. Chọn **Bật DP++** hoặc **Khôi phục V19**. Khi chuyển cấu hình, công cụ chỉ ghi giá trị `vbios` của card này.
+Chạy `CMP40HX-DPPlus.exe` bằng quyền quản trị. Công cụ tìm đúng một card ASUS `1F0B` hoặc `1F07` có `SUBSYS_88041043`, đối chiếu khóa driver và bản sao của Cyridd cho ID đó. `1F07` phải là thiết bị lớp `CC_0302`. Chọn **Bật DP++** hoặc **Khôi phục V19**. Khi chuyển cấu hình, công cụ chỉ ghi giá trị `vbios` của card này.
 
 | Tham số | Thao tác |
 | --- | --- |
@@ -39,7 +41,7 @@ Chạy `CMP40HX-DPPlus.exe` bằng quyền quản trị. Công cụ tìm đúng 
 
 Sau khi đổi cấu hình, tắt hẳn máy, bật lại qua **40HX Unlock** và thử cổng J1. Nếu không có hình, dùng GPU dự phòng để chạy `--restore` và tắt máy, bật lại.
 
-**Trước khi dùng Restore display settings hoặc đổi driver, hãy trả về V19 gốc.** [Cyridd 3.2.0 kiểm tra SHA-256 của V19](https://github.com/Cyridd/cmpunlocker/blob/v3.2.0/windows/tools/40hxcore/display/profile.go). Trong chế độ DP++, trình kiểm tra của Cyridd sẽ báo khác mã băm.
+**Trước khi dùng Restore display settings, đổi ID hoặc đổi driver, hãy trả về V19 gốc.** Trong chế độ DP++, trình kiểm tra của Cyridd sẽ báo khác mã băm. [Cách Cyridd 3.2.0 kiểm tra V19](https://github.com/Cyridd/cmpunlocker/blob/v3.2.0/windows/tools/40hxcore/display/profile.go)
 
 ## Chỉnh dải RGB
 

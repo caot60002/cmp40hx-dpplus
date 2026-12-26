@@ -40,6 +40,7 @@ internal sealed class Card
 	internal const string Class = "{4d36e968-e325-11ce-bfc1-08002be10318}";
 
 	public string Bdf => One.Bdf(Bus, Address);
+	public string DeviceCode => One.DeviceCode(Id);
 
 	[DllImport("setupapi.dll", CharSet = CharSet.Unicode, EntryPoint = "SetupDiGetClassDevsW", ExactSpelling = true, SetLastError = true)]
 	private static extern IntPtr GetDevices(IntPtr cls, string enumerator, IntPtr hwnd, uint flags);
