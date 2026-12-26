@@ -1,0 +1,33 @@
+CMP 40HX DP++ v1.0.0 — Windows x64
+
+Dành cho ASUS CG161P REV. 2.00 có cổng J1, PCI 10DE:1F0B, SUBSYS_88041043.
+Ứng dụng cần .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0.
+Tệp thực thi chưa ký số. Hãy kiểm tra SHA-256 với bản phát hành trên GitHub.
+
+1. Chuẩn bị
+   Bật EFI FULL và Experimental ASUS video outputs với V19 trong Cyridd 3.2.0.
+   Giữ ID 1F0B. Tắt hẳn máy và bật lại qua 40HX Unlock.
+   Giữ một GPU dự phòng để khôi phục nếu màn hình mất tín hiệu.
+   Hướng dẫn V19
+   https://github.com/Cyridd/cmpunlocker/blob/v3.2.0/windows/README.md#experimental-asus-display-output
+
+2. Bật DP++ cho cáp DisplayPort sang HDMI thụ động
+   Chạy CMP40HX-DPPlus.exe bằng quyền quản trị, chọn Bật DP++ và xác nhận.
+   Tắt hẳn máy rồi bật lại qua 40HX Unlock. Kiểm tra tín hiệu trên cổng J1.
+   Công cụ dùng cấu hình V19 trong Registry. Không flash VBIOS lên chip.
+
+3. Kiểm tra màu
+   Đặt màn hình nối với 40HX làm màn hình chính.
+   Mở Kiem-tra-vung-toi.html bằng trình duyệt. Nhấn F11 để xem toàn màn hình.
+   Nếu mức 0 và 16 đều đen, đồng thời 235 và 255 đều trắng, thử Limited 16–235.
+   Nếu màu bị bạc hoặc đen thành xám, thử Full 0–255.
+   Màn hình có thể chớp khi thay đổi dải màu.
+
+4. Hoàn tác
+   Nếu mất hình, dùng GPU dự phòng để vào Windows. Mở CMP40HX-DPPlus.exe,
+   chọn Khôi phục V19, tắt hẳn máy rồi bật lại qua 40HX Unlock.
+   Khôi phục V19 trước khi đổi driver hoặc dùng Restore display settings trong Cyridd.
+   Cyridd 3.2.0 chỉ nhận mã SHA-256 của V19 gốc.
+
+Mã nguồn và hướng dẫn chi tiết
+https://github.com/caot60002/cmp40hx-dpplus

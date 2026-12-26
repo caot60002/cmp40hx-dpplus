@@ -24,32 +24,53 @@ internal static class One
 		return BitConverter.ToString(sHA.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
 	}
 
-	public static byte[] Read(string name)
+	public static string Identify(byte[] data)
 	{
-		using Stream stream = typeof(One).Assembly.GetManifestResourceStream(name);
-		Need(stream != null, "Thiếu thành phần " + name);
-		using MemoryStream memoryStream = new MemoryStream();
-		stream.CopyTo(memoryStream);
-		byte[] array = memoryStream.ToArray();
-		Need(Hash(array) == Hashes[name], "Sai SHA-256 của " + name);
-		return array;
+		Need(data != null && data.Length == 327168, "Thiếu V19 hoặc sai kích thước VBIOS.");
+		string hash = Hash(data);
+		if (hash == Hashes[V19])
+			return V19;
+		if (hash == Hashes[Plus])
+			return Plus;
+		throw new InvalidOperationException("VBIOS hiện tại khác hai bản V19 đã xác minh.");
 	}
 
-	public static void Validate()
+	public static byte[] ConvertProfile(byte[] current, string target)
 	{
-		byte[] array = Read(V19);
-		byte[] array2 = Read(Plus);
-		Need(array2.Length == 327168 && array.Length == array2.Length && array.Zip(array2, (byte x, byte y) => x != y).Count((bool x) => x) == 24, "Sai cấu trúc V19 DP++.");
-		int[] array3 = new int[6] { 0, 62464, 132096, 178688, 320000, 327168 };
-		for (int num = 0; num < 5; num++)
+		Need(target == V19 || target == Plus, "Cấu hình không hợp lệ.");
+		string source = Identify(current);
+		if (source == target)
+			return current;
+
+		var result = (byte[])current.Clone();
+		using var stream = typeof(One).Assembly.GetManifestResourceStream("dpplus.patch");
+		Need(stream != null, "Thiếu bảng chuyển đổi DP++.");
+		using var reader = new StreamReader(stream);
+		string line;
+		while ((line = reader.ReadLine()) != null)
 		{
-			int num2 = 0;
-			for (int num3 = array3[num]; num3 < array3[num + 1]; num3++)
+			string[] fields = line.Split(' ');
+			Need(fields.Length == 3 && fields[1].Length == fields[2].Length && fields[1].Length % 2 == 0, "Bảng chuyển đổi không hợp lệ.");
+			int offset = Convert.ToInt32(fields[0], 16);
+			string before = fields[source == V19 ? 1 : 2];
+			string after = fields[target == Plus ? 2 : 1];
+			for (int i = 0; i < before.Length; i += 2)
 			{
-				num2 += array2[num3];
+				int index = offset + i / 2;
+				Need(result[index] == Convert.ToByte(before.Substring(i, 2), 16), "Sai dữ liệu gốc của V19.");
+				result[index] = Convert.ToByte(after.Substring(i, 2), 16);
 			}
-			Need(num2 % 256 == 0, "Sai checksum V19 DP++.");
 		}
+		Need(Identify(result) == target && current.Zip(result, (a, b) => a != b).Count(changed => changed) == 24, "Sai cấu trúc V19 DP++.");
+		int[] segments = { 0, 62464, 132096, 178688, 320000, 327168 };
+		for (int i = 1; i < segments.Length; i++)
+		{
+			int sum = 0;
+			for (int j = segments[i - 1]; j < segments[i]; j++)
+				sum += result[j];
+			Need(sum % 256 == 0, "Sai checksum V19.");
+		}
+		return result;
 	}
 
 	public static bool Eq(string a, string b)

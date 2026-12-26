@@ -1,10 +1,13 @@
 param(
-    [Parameter(Mandatory = $true)]
     [string]$V19
 )
 
 $ErrorActionPreference = 'Stop'
-$image = (Resolve-Path -LiteralPath $V19).Path
+$options = @()
+if ($V19) {
+    $image = (Resolve-Path -LiteralPath $V19).Path
+    $options += "/p:V19=$image"
+}
 $project = Join-Path $PSScriptRoot 'CMP40HX-DPPlus.csproj'
 $buildTool = Get-Command MSBuild.exe -ErrorAction SilentlyContinue
 if ($buildTool) {
@@ -16,7 +19,7 @@ if ($buildTool) {
 if (-not $msbuild) {
     throw 'Cần Visual Studio 2022 Build Tools và .NET Framework 4.8.1 Developer Pack.'
 }
-& $msbuild $project /nologo /t:Build /p:Configuration=Release /p:Platform=x64 "/p:V19=$image"
+& $msbuild $project /nologo /t:Build /p:Configuration=Release /p:Platform=x64 @options
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

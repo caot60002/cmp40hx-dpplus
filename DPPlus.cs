@@ -4,6 +4,11 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: System.Reflection.AssemblyTitle("CMP 40HX DP++")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
+
 internal static class Reg
 {
     public static string PathOf(string slot)
@@ -30,44 +35,47 @@ internal static class DPPlus
         return card;
     }
 
-    private static string CurrentImage(RegistryKey key, Card card)
+    private static byte[] ReadImage(RegistryKey key, Card card)
     {
         One.Need(One.Eq(key.GetValue("MatchingDeviceId") as string, StockId) &&
             One.Eq(key.GetValue("DriverVersion") as string, card.Version), "Driver không khớp với card.");
         One.Need(key.GetValue(Backup) is byte[] backup && backup.Length > 0,
             "Thiếu bản sao cài đặt xuất hình của Cyridd.");
-        var data = key.GetValue("vbios") as byte[];
-        One.Need(data != null, "Thiếu V19 trong Registry.");
-        string hash = One.Hash(data);
-        if (hash == One.Hashes[One.V19])
-            return One.V19;
-        if (hash == One.Hashes[One.Plus])
-            return One.Plus;
-        throw new InvalidOperationException("VBIOS hiện tại khác hai bản V19 đã xác minh.");
+        return key.GetValue("vbios") as byte[];
     }
 
     private static void SetImage(RegistryKey key, Card card, string target)
     {
-        var current = CurrentImage(key, card);
-        if (current == target)
+        var current = ReadImage(key, card);
+        if (One.Identify(current) == target)
             return;
         if (target == One.Plus)
         {
             One.Need(card.Problem == 0 && Equals(key.GetValue("EnableGpuFirmware"), 0) &&
                 Equals(key.GetValue("RmDisableGspLoad"), 1), "Cần driver PnP OK và cấu hình V19 đã tắt GSP.");
         }
-        var image = One.Read(target);
+        var image = One.ConvertProfile(current, target);
         key.SetValue("vbios", image, RegistryValueKind.Binary);
         key.Flush();
-        One.Need(CurrentImage(key, card) == target, "Đọc lại Registry không khớp.");
+        One.Need(One.Identify(ReadImage(key, card)) == target, "Đọc lại Registry không khớp.");
     }
 
-    public static string Inspect()
+    public static (string Location, string Profile) Inspect()
     {
-        One.Validate();
         var card = FindTarget();
         using var key = Registry.LocalMachine.OpenSubKey(Reg.PathOf(card.Key));
-        return card.Bdf + " / " + card.Key + " / " + CurrentImage(key, card);
+        One.Need(key != null, "Không mở được khóa driver của 40HX.");
+        return (card.Bdf, One.Identify(ReadImage(key, card)));
+    }
+
+    public static void Apply(bool enable)
+    {
+        using var guard = new Mutex(false, @"Global\40HXDisplayV1", out bool created);
+        One.Need(created, "Đóng trình cài Cyridd đang thay đổi cấu hình rồi thử lại.");
+        var card = FindTarget();
+        using var key = Registry.LocalMachine.OpenSubKey(Reg.PathOf(card.Key), true);
+        One.Need(key != null, "Không mở được khóa driver của 40HX.");
+        SetImage(key, card, enable ? One.Plus : One.V19);
     }
 
     [STAThread]
@@ -75,32 +83,24 @@ internal static class DPPlus
     {
         try
         {
-            if (args.Length == 1 && args[0] == "--status")
-            {
-                MessageBox.Show(Inspect(), Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return 0;
-            }
-            One.Need(args.Length == 0 || (args.Length == 1 && (args[0] == "--apply" || args[0] == "--restore")), "Tham số không hợp lệ.");
-            One.Validate();
-            using var guard = new Mutex(false, @"Global\40HXDisplayV1", out bool created);
-            One.Need(created, "Đóng trình cài Cyridd đang thay đổi cấu hình rồi thử lại.");
-            var card = FindTarget();
-            using var key = Registry.LocalMachine.OpenSubKey(Reg.PathOf(card.Key), true);
-            One.Need(key != null, "Không mở được khóa driver của 40HX.");
-            string current = CurrentImage(key, card);
-            bool enable = args.Length == 0 ? current == One.V19 : args[0] == "--apply";
-            string target = enable ? One.Plus : One.V19;
             if (args.Length == 0)
             {
-                string prompt = enable
-                    ? "Dùng V19 DP++ thử nghiệm cho cáp DP sang HDMI thụ động trên 40HX?"
-                    : "Đang dùng V19 DP++. Khôi phục V19 gốc của Cyridd?";
-                if (MessageBox.Show(prompt, Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-                    return 0;
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                Application.Run(new MainWindow());
+                return 0;
             }
-            SetImage(key, card, target);
+            if (args.Length == 1 && args[0] == "--status")
+            {
+                var status = Inspect();
+                MessageBox.Show(status.Location + "  •  " + status.Profile, Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return 0;
+            }
+            One.Need(args.Length == 1 && (args[0] == "--apply" || args[0] == "--restore"), "Tham số không hợp lệ.");
+            bool enable = args[0] == "--apply";
+            Apply(enable);
             string message = enable
-                ? "Đã ghi V19 DP++ cho 40HX. Để hoàn tác, mở lại công cụ này và chọn Yes để về V19 gốc."
+                ? "Đã ghi V19 DP++ cho 40HX. Để hoàn tác, mở lại công cụ và chọn Khôi phục V19."
                 : "Đã khôi phục V19 gốc cho 40HX.";
             MessageBox.Show(message + "\n\nTắt hẳn máy, bật lại qua 40HX Unlock và thử cổng J1. Giữ R5 340 để dự phòng.",
                 Title, MessageBoxButtons.OK, MessageBoxIcon.Information);

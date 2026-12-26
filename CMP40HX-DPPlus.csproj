@@ -17,15 +17,16 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Compile Include="Card.cs" />
     <Compile Include="DPPlus.cs" />
     <Compile Include="One.cs" />
-    <EmbeddedResource Include="obj\profiles\V19.bin" LogicalName="V19.bin" />
-    <EmbeddedResource Include="obj\profiles\V19_DPPLUS.bin" LogicalName="V19_DPPLUS.bin" />
+    <Compile Include="RgbRange.cs" />
+    <Compile Include="MainWindow.cs" />
+    <EmbeddedResource Include="dpplus.patch" LogicalName="dpplus.patch" />
   </ItemGroup>
-  <Target Name="PrepareImages" BeforeTargets="PrepareForBuild">
-    <Error Condition="'$(V19)' == ''" Text="Cần đường dẫn tới V19.bin. Dùng .\build.ps1 -V19 &lt;đường dẫn&gt;." />
+  <Target Name="PrepareImages" BeforeTargets="PrepareForBuild" Condition="'$(V19)' != ''">
     <Exec Command="python &quot;$(MSBuildProjectDirectory)\prepare_images.py&quot; &quot;$(V19)&quot;" />
   </Target>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

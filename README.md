@@ -2,6 +2,10 @@
 
 Chuyển ASUS CMP 40HX sang cấu hình DP++ để dùng cáp DisplayPort → HDMI thụ động ở cổng J1. Công cụ đi kèm kiểm tra và chỉnh dải RGB khi hình bị mất chi tiết ở cả vùng tối và vùng sáng.
 
+**[Tải bản Windows x64 v1.0.0](https://github.com/caot60002/cmp40hx-dpplus/releases/download/v1.0.0/CMP40HX-DPPlus-v1.0.0-win-x64.zip)** · [Ghi chú phát hành và SHA-256](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.0.0)
+
+Giải nén ZIP và chạy `CMP40HX-DPPlus.exe`. Bản này cần Windows 11 x64, .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0. Công cụ dùng V19 có sẵn trong Registry. Bạn có thể dùng giao diện để bật DP++, khôi phục V19 và chỉnh RGB mà không cần Python hoặc Visual Studio.
+
 ## Cấu hình đã thử
 
 | Thành phần | Kết quả |
@@ -14,29 +18,22 @@ Chuyển ASUS CMP 40HX sang cấu hình DP++ để dùng cáp DisplayPort → HD
 
 Kết quả trên chỉ áp dụng cho cấu hình đã thử. Các màn hình khác có thể cần RGB Full.
 
+![Windows Advanced display hiển thị HP P22v G5 kết nối với NVIDIA GeForce RTX 2060 SUPER, RGB 8-bit, 1920 × 1080 ở 59,94 Hz](docs/advanced-display.png)
+
+**Kết nối thực tế qua J1.** Windows hiển thị tên GeForce RTX 2060 SUPER theo driver đang dùng. ID PCI `10DE:1F0B` và `SUBSYS_88041043` xác nhận thiết bị là ASUS CMP 40HX. Ảnh cho thấy tín hiệu đang hoạt động ở 59,94 Hz. Mục 74,97 Hz trong danh sách là một lựa chọn khác.
+
 ## Chuẩn bị
 
 1. Dùng [Cyridd 3.2.0](https://github.com/Cyridd/cmpunlocker/releases/tag/v3.2.0) để cài EFI FULL, giữ ID `1F0B` và bật **Experimental ASUS video outputs** với V19. Giữ một GPU dự phòng để vào Windows nếu mất hình.
 2. Nếu chưa có `V19.bin`, tạo từ bản sao VBIOS gốc của chính card theo [hướng dẫn Cyridd](https://github.com/Cyridd/cmpunlocker/blob/v3.2.0/windows/README.md#experimental-asus-display-output). Giữ tệp ngoài repo. **Chỉ sử dụng VBIOS qua Registry. Không flash lên chip.**
-3. Cài Python 3.9 trở lên, Visual Studio 2022 Build Tools có C# 12 và .NET Framework 4.8.1 Developer Pack.
-
-## Build
-
-Mở PowerShell trong thư mục repo. Thay đường dẫn ví dụ bằng vị trí tệp V19 của bạn.
-
-```powershell
-.\build.ps1 -V19 "D:\VBIOS\V19.bin"
-```
-
-Build tạo hai tệp trong `obj\profiles` và nhúng chúng vào `bin\Release\CMP40HX-DPPlus.exe`. [prepare_images.py](prepare_images.py) kiểm tra SHA-256 của V19, thêm mục TMDS cho J1, điều chỉnh các thông số truyền tín hiệu và tính lại checksum. Tệp DP++ khác V19 đúng 24 byte. Phần mềm kiểm tra cả 5 phân đoạn và SHA-256 trước khi cho phép sử dụng.
 
 ## Bật DP++ và hoàn tác
 
-Chạy `CMP40HX-DPPlus.exe` bằng quyền quản trị. Công cụ tìm đúng một card ASUS `1F0B`, đối chiếu khóa driver và bản sao của Cyridd, rồi hiển thị thao tác tương ứng với cấu hình hiện tại. Chỉ giá trị `vbios` của card này được thay đổi.
+Chạy `CMP40HX-DPPlus.exe` bằng quyền quản trị. Công cụ tìm đúng một card ASUS `1F0B`, đối chiếu khóa driver và bản sao của Cyridd. Chọn **Bật DP++** hoặc **Khôi phục V19**. Khi chuyển cấu hình, công cụ chỉ ghi giá trị `vbios` của card này.
 
 | Tham số | Thao tác |
 | --- | --- |
-| `--status` | Xem địa chỉ PCI, khóa driver và V19 hiện tại |
+| `--status` | Xem địa chỉ PCI và V19 hiện tại |
 | `--apply` | Ghi V19 DP++ |
 | `--restore` | Trả về V19 gốc của Cyridd |
 
@@ -46,7 +43,9 @@ Sau khi đổi cấu hình, tắt hẳn máy, bật lại qua **40HX Unlock** v�
 
 ## Chỉnh dải RGB
 
-Đặt màn hình nối với 40HX làm màn hình chính. [rgb.py](rgb.py) dùng [NVIDIA NVAPI](https://github.com/NVIDIA/nvapi/blob/main/nvapi.h) để kiểm tra card và đầu ra RGB 8-bit. Chạy lệnh đầu tiên để xem trạng thái.
+Đặt màn hình nối với 40HX làm màn hình chính. Mở [bảng kiểm tra](Kiem-tra-vung-toi.html) và nhấn F11. Nếu các mức 0 và 16 đều đen, đồng thời 235 và 255 đều trắng, thử **Limited 16–235** trong ứng dụng. Màn hình có thể chớp khi driver đổi dải. Nếu màu bị bạc hoặc đen thành xám, thử lại **Full 0–255**.
+
+Nếu dùng dòng lệnh, [rgb.py](rgb.py) hỗ trợ các thao tác tương ứng với Python 3.9 trở lên. Cả hai công cụ dùng [NVIDIA NVAPI](https://github.com/NVIDIA/nvapi/blob/main/nvapi.h) để kiểm tra card và đầu ra RGB 8-bit.
 
 ```powershell
 python rgb.py
@@ -54,11 +53,21 @@ python rgb.py --limited
 python rgb.py --full
 ```
 
-Mở [bảng kiểm tra](Kiem-tra-vung-toi.html) trong trình duyệt và nhấn F11. Nếu các mức 0 và 16 đều đen, đồng thời 235 và 255 đều trắng, thử `--limited`. Màn hình có thể chớp khi driver đổi dải. Chọn dải cho phép phân biệt hai cặp và hiển thị màu tự nhiên nhất. Nếu màu bị bạc hoặc đen thành xám, thử lại `--full`.
+## Build từ mã nguồn
+
+Sử dụng Visual Studio 2022 Build Tools có C# 12 và .NET Framework 4.8.1 Developer Pack. Chạy trong PowerShell tại thư mục repo.
+
+```powershell
+.\build.ps1
+```
+
+Tệp thực thi nằm ở `bin\Release\CMP40HX-DPPlus.exe`. Khi chạy, ứng dụng kiểm tra SHA-256 của V19 đang dùng, áp dụng [bảng thay đổi](dpplus.patch) theo chiều bật hoặc khôi phục, rồi đối chiếu SHA-256 và checksum của 5 phân đoạn trước khi ghi. Hai cấu hình khác nhau đúng 24 byte.
+
+Để kiểm tra độc lập với Python 3.9 trở lên, chạy `.\build.ps1 -V19 "D:\VBIOS\V19.bin"` với đường dẫn tệp của bạn. [prepare_images.py](prepare_images.py) sẽ tạo hai tệp tham chiếu trong `obj\profiles`.
 
 ## Nguồn
 
-- Mã đọc card và dữ liệu chỉnh DP++ được đối chiếu với CMP40HX One 1.1.1. Hai tệp VBIOS và tệp thực thi được tạo cục bộ khi build.
+- Mã đọc card và dữ liệu chỉnh DP++ được đối chiếu với CMP40HX One 1.1.1. Bản phát hành chỉ chứa bảng thay đổi, ứng dụng và tài liệu.
 - [Cyridd/cmpunlocker v3.2.0](https://github.com/Cyridd/cmpunlocker/tree/v3.2.0) và [cat3399/cmp40hx-display-unlock](https://github.com/cat3399/cmp40hx-display-unlock) cung cấp nền tảng V19 và tài liệu về J1.
 
 ## Giấy phép
