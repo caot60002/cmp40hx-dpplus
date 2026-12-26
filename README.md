@@ -60,4 +60,7 @@ Mở [bảng kiểm tra](Kiem-tra-vung-toi.html) trong trình duyệt và nhấn
 
 - Mã đọc card và dữ liệu chỉnh DP++ được đối chiếu với CMP40HX One 1.1.1. Hai tệp VBIOS và tệp thực thi được tạo cục bộ khi build.
 - [Cyridd/cmpunlocker v3.2.0](https://github.com/Cyridd/cmpunlocker/tree/v3.2.0) và [cat3399/cmp40hx-display-unlock](https://github.com/cat3399/cmp40hx-display-unlock) cung cấp nền tảng V19 và tài liệu về J1.
-- [Thông báo bản quyền đi kèm One](LICENSES.txt).
+
+## Giấy phép
+
+Dự án sử dụng [giấy phép MIT](LICENSE). [LICENSES.txt](LICENSES.txt) lưu các thông báo bản quyền và giấy phép của Cyridd và cat3399 đi kèm One.
