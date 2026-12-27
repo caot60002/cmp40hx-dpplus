@@ -21,6 +21,7 @@
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Windows.Forms" />
     <Compile Include="Card.cs" />
+    <Compile Include="CyriddReport.cs" />
     <Compile Include="DPPlus.cs" />
     <Compile Include="One.cs" />
     <Compile Include="RgbRange.cs" />

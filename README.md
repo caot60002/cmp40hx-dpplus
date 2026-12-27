@@ -2,11 +2,11 @@
 
 Chuyển ASUS CMP 40HX sang cấu hình DP++ để dùng cáp DisplayPort → HDMI thụ động ở cổng J1. Công cụ đi kèm kiểm tra và chỉnh dải RGB khi hình bị mất chi tiết ở cả vùng tối và vùng sáng.
 
-**[Tải v1.1.0 thử nghiệm cho 1F0B và 1F07](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.1.0)** · [Bản ổn định v1.0.0 cho 1F0B](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.0.0)
+**[Tải bản phát hành mới nhất](https://github.com/caot60002/cmp40hx-dpplus/releases/latest)** · [Bản v1.0.0 cho 1F0B](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.0.0)
 
 Giải nén ZIP và chạy `CMP40HX-DPPlus.exe`. Ứng dụng cần Windows 11 x64, .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0. Công cụ dùng V19 có sẵn trong Registry. Bạn có thể dùng giao diện để bật DP++, khôi phục V19 và chỉnh RGB mà không cần Python hoặc Visual Studio.
 
-Bản **v1.1.0** thêm ID **`1F07`** đã swap cho ASUS CMP 40HX. Dùng profile V19 do Cyridd cài cho chính ID này. Chức năng bật DP++ và khôi phục V19 đã qua thử nghiệm Registry. Tín hiệu thực trên `1F07` còn cần xác nhận trên màn hình.
+Bản **v1.1.0** thêm ID **`1F07`** đã swap cho ASUS CMP 40HX. Dùng profile V19 do Cyridd cài cho chính ID này. Người dùng đã xác nhận xuất hình với `1F07` và driver NVIDIA chính thức.
 
 ## Cấu hình đã thử
 
@@ -55,6 +55,10 @@ python rgb.py --limited
 python rgb.py --full
 ```
 
+## Đọc chẩn đoán Cyridd
+
+Từ **v1.2.0**, nút **Xem chẩn đoán Cyridd** hiển thị trạng thái V19 và RGB hiện tại cùng báo cáo `%LOCALAPPDATA%\40HXUnlock\logs\diagnose.txt` nếu có. Báo cáo là dữ liệu Cyridd đã lưu, kèm thời điểm lưu. Các giá trị compute, PCIe và ReBAR trong báo cáo có thể thuộc lần khởi động trước. Bạn có thể chọn văn bản trong cửa sổ để sao chép khi cần hỗ trợ.
+
 ## Build từ mã nguồn
 
 Sử dụng Visual Studio 2022 Build Tools có C# 12 và .NET Framework 4.8.1 Developer Pack. Chạy trong PowerShell tại thư mục repo.
@@ -64,6 +68,8 @@ Sử dụng Visual Studio 2022 Build Tools có C# 12 và .NET Framework 4.8.1 De
 ```
 
 Tệp thực thi nằm ở `bin\Release\CMP40HX-DPPlus.exe`. Khi chạy, ứng dụng kiểm tra SHA-256 của V19 đang dùng, áp dụng [bảng thay đổi](dpplus.patch) theo chiều bật hoặc khôi phục, rồi đối chiếu SHA-256 và checksum của 5 phân đoạn trước khi ghi. Hai cấu hình khác nhau đúng 24 byte.
+
+Sau khi build, chạy `.\pack.ps1` để tạo ZIP Windows x64, EXE và tệp SHA-256 trong `bin\dist`. GitHub Actions build và đăng các tệp này dưới dạng artifact ở mỗi PR và mỗi lần cập nhật `main`. Tag phiên bản mới dạng `v1.2.0` tạo một GitHub Release dạng nháp để xem trước rồi phát hành.
 
 Để kiểm tra độc lập với Python 3.9 trở lên, chạy `.\build.ps1 -V19 "D:\VBIOS\V19.bin"` với đường dẫn tệp của bạn. [prepare_images.py](prepare_images.py) sẽ tạo hai tệp tham chiếu trong `obj\profiles`.
 
