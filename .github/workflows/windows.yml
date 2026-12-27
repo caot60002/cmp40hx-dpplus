@@ -24,6 +24,10 @@ jobs:
         shell: pwsh
         run: ./build.ps1
 
+      - name: Verify V19 compatibility
+        shell: powershell
+        run: ./tests/verify-v19.ps1
+
       - name: Package
         shell: pwsh
         run: |

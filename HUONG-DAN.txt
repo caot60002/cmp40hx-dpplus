@@ -1,8 +1,10 @@
-CMP 40HX DP++ v1.2.0 — Windows x64
+CMP 40HX DP++ v1.2.1 — Windows x64
 
 Dành cho ASUS CG161P REV. 2.00 có cổng J1, PCI 10DE:1F0B hoặc 10DE:1F07, SUBSYS_88041043.
 Đã xác nhận xuất hình trên 1F0B và trên 1F07 với driver NVIDIA chính thức.
-Ứng dụng cần .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0.
+Ứng dụng cần .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0 hoặc 3.2.1.
+V19 của ROM .04 trong Cyridd v3.2.1 qua kiểm tra chuyển đổi và hoàn tác.
+Khả năng xuất hình DP++ trên card .04 cần kiểm thử với màn thật.
 Tệp thực thi chưa ký số. Đối chiếu SHA-256 với tệp checksum đi kèm.
 
 1. Chuẩn bị
@@ -33,7 +35,7 @@ Tệp thực thi chưa ký số. Đối chiếu SHA-256 với tệp checksum đi
    Nếu mất hình, dùng GPU dự phòng để vào Windows. Mở CMP40HX-DPPlus.exe,
    chọn Khôi phục V19, tắt hẳn máy rồi bật lại qua 40HX Unlock.
    Khôi phục V19 trước khi đổi ID, đổi driver hoặc dùng Restore display settings trong Cyridd.
-   Cyridd 3.2.0 chỉ nhận mã SHA-256 của V19 gốc.
+   Cyridd kiểm tra mã SHA-256 của V19 gốc đã ghi trong bản sao.
 
 Mã nguồn và hướng dẫn chi tiết
 https://github.com/caot60002/cmp40hx-dpplus
