@@ -5,8 +5,8 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("CMP 40HX DP++")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.1.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 internal static class Reg
@@ -38,9 +38,13 @@ internal static class DPPlus
     {
         One.Need(One.MatchesDriver(key.GetValue("MatchingDeviceId") as string, card.DeviceCode) &&
             One.Eq(key.GetValue("DriverVersion") as string, card.Version), "Driver không khớp với card.");
-        One.Need(One.BackupMatches(key.GetValue(Backup) as byte[], card.DeviceCode),
+        var backup = key.GetValue(Backup) as byte[];
+        One.Need(backup != null,
             "Thiếu bản sao V19 của Cyridd cho ID đang dùng. Hãy bật xuất hình trong Cyridd trước.");
-        return key.GetValue("vbios") as byte[];
+        var image = key.GetValue("vbios") as byte[];
+        One.Need(One.BackupMatches(backup, card.DeviceCode, One.BaseHash(image)),
+            "Bản sao Cyridd không khớp ID hoặc phiên bản V19 đang dùng.");
+        return image;
     }
 
     private static void SetImage(RegistryKey key, Card card, string target)

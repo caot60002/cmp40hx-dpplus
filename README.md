@@ -4,7 +4,7 @@ Chuyển ASUS CMP 40HX sang cấu hình DP++ để dùng cáp DisplayPort → HD
 
 **[Tải bản phát hành mới nhất](https://github.com/caot60002/cmp40hx-dpplus/releases/latest)** · [Bản v1.0.0 cho 1F0B](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.0.0)
 
-Giải nén ZIP và chạy `CMP40HX-DPPlus.exe`. Ứng dụng cần Windows 11 x64, .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0. Công cụ dùng V19 có sẵn trong Registry. Bạn có thể dùng giao diện để bật DP++, khôi phục V19 và chỉnh RGB mà không cần Python hoặc Visual Studio.
+Giải nén ZIP và chạy `CMP40HX-DPPlus.exe`. Ứng dụng cần Windows 11 x64, .NET Framework 4.8.1 và cấu hình V19 của Cyridd 3.2.0 hoặc 3.2.1. Công cụ dùng V19 có sẵn trong Registry. Bạn có thể dùng giao diện để bật DP++, khôi phục V19 và chỉnh RGB mà không cần Python hoặc Visual Studio.
 
 Bản **v1.1.0** thêm ID **`1F07`** đã swap cho ASUS CMP 40HX. Dùng profile V19 do Cyridd cài cho chính ID này. Người dùng đã xác nhận xuất hình với `1F07` và driver NVIDIA chính thức.
 
@@ -26,8 +26,9 @@ Kết quả trên chỉ áp dụng cho cấu hình đã thử. Các màn hình k
 
 ## Chuẩn bị
 
-1. Dùng Cyridd 3.2.0 để cài EFI FULL và bật **Experimental ASUS video outputs** với V19 cho ID đang chạy. Với `1F07`, giữ DEVID swap hiện có và hoàn tất **Check display setup** trước khi dùng DP++. Giữ một GPU dự phòng để vào Windows nếu mất hình. [Cyridd 3.2.0](https://github.com/Cyridd/cmpunlocker/releases/tag/v3.2.0)
-2. Nếu chưa có `V19.bin`, tạo từ bản sao VBIOS gốc của chính card theo [hướng dẫn Cyridd](https://github.com/Cyridd/cmpunlocker/blob/v3.2.0/windows/README.md#experimental-asus-display-output). Giữ tệp ngoài repo. **Chỉ sử dụng VBIOS qua Registry. Không flash lên chip.**
+1. DP++ cần cấu hình **Experimental ASUS video outputs** với V19 cho ID đang chạy. Dùng **Check display setup** của Cyridd để xác nhận trạng thái trước khi bật DP++. Giữ một GPU dự phòng để vào Windows nếu mất hình.
+2. Hotfix **v1.2.1** xác minh hai biến thể V19 dựa trên ROM gốc `90.06.67.00.06` và `90.06.67.00.04` từ issue #51. Với biến thể `.04`, dùng Cyridd v3.2.1 và V19 đã tạo từ đúng ROM gốc của card. DP++ đối chiếu SHA-256, ID và dữ liệu backup trước khi ghi. [Ghi chú về biến thể .04](https://github.com/Cyridd/cmpunlocker/issues/51)
+3. Kết quả kiểm thử tự động xác nhận chuyển đổi và hoàn tác đúng từng byte. Khả năng xuất hình qua DP → HDMI thụ động trên card `.04` còn cần kiểm thử với màn thật.
 
 ## Bật DP++ và hoàn tác
 
@@ -41,7 +42,7 @@ Chạy `CMP40HX-DPPlus.exe` bằng quyền quản trị. Công cụ tìm đúng 
 
 Sau khi đổi cấu hình, tắt hẳn máy, bật lại qua **40HX Unlock** và thử cổng J1. Nếu không có hình, dùng GPU dự phòng để chạy `--restore` và tắt máy, bật lại.
 
-**Trước khi dùng Restore display settings, đổi ID hoặc đổi driver, hãy trả về V19 gốc.** Trong chế độ DP++, trình kiểm tra của Cyridd sẽ báo khác mã băm. [Cách Cyridd 3.2.0 kiểm tra V19](https://github.com/Cyridd/cmpunlocker/blob/v3.2.0/windows/tools/40hxcore/display/profile.go)
+**Trước khi dùng Restore display settings, đổi ID hoặc đổi driver, hãy trả về V19 gốc.** Trong chế độ DP++, trình kiểm tra của Cyridd sẽ báo khác mã băm. [Cách Cyridd 3.2.1 kiểm tra V19](https://github.com/Cyridd/cmpunlocker/blob/v3.2.1/windows/tools/40hxcore/display/profile.go)
 
 ## Chỉnh dải RGB
 
@@ -69,7 +70,7 @@ Sử dụng Visual Studio 2022 Build Tools có C# 12 và .NET Framework 4.8.1 De
 
 Tệp thực thi nằm ở `bin\Release\CMP40HX-DPPlus.exe`. Khi chạy, ứng dụng kiểm tra SHA-256 của V19 đang dùng, áp dụng [bảng thay đổi](dpplus.patch) theo chiều bật hoặc khôi phục, rồi đối chiếu SHA-256 và checksum của 5 phân đoạn trước khi ghi. Hai cấu hình khác nhau đúng 24 byte.
 
-Sau khi build, chạy `.\pack.ps1` để tạo ZIP Windows x64, EXE và tệp SHA-256 trong `bin\dist`. GitHub Actions build và đăng các tệp này dưới dạng artifact ở mỗi PR và mỗi lần cập nhật `main`. Tag phiên bản mới dạng `v1.2.0` tạo một GitHub Release dạng nháp để xem trước rồi phát hành.
+Sau khi build, chạy `.\pack.ps1` để tạo ZIP Windows x64, EXE và tệp SHA-256 trong `bin\dist`. GitHub Actions kiểm tra dữ liệu backup theo ID và hash trước khi đăng artifact ở mỗi PR và mỗi lần cập nhật `main`. Tag phiên bản mới dạng `v1.2.1` tạo một GitHub Release dạng nháp để xem trước rồi phát hành.
 
 Để kiểm tra độc lập với Python 3.9 trở lên, chạy `.\build.ps1 -V19 "D:\VBIOS\V19.bin"` với đường dẫn tệp của bạn. [prepare_images.py](prepare_images.py) sẽ tạo hai tệp tham chiếu trong `obj\profiles`.
 

@@ -17,6 +17,14 @@ internal static class One
 	public const string SwappedDevice = "1F07";
 	private const string PciPrefix = @"PCI\VEN_10DE&DEV_";
 	private const string AsusBoard = "&SUBSYS_88041043";
+	private const string ReferenceV19 = "dfe7ed94af32ba160c79ca43cbbfd66d9cb77dbb5741d1772b27299b0f838e84";
+	private const string Issue51V19 = "b295b4acd7bfca82d3da5f86e55f896d4733e609009b1d0aa371d856c5355aec";
+	private static readonly int[] Segments = { 0, 62464, 132096, 178688, 320000, 327168 };
+	private static readonly Dictionary<string, string> DpPlusHashes = new Dictionary<string, string>
+	{
+		{ ReferenceV19, "8664544fdca8c0f7212a1a8a8cbef1bbb3e93b5a46b99ae410ea3ca595e6e4d9" },
+		{ Issue51V19, "468425115652b02dbedd3ffeee053b74351da4e2fd4f9ec3e709f058946e2ad7" },
+	};
 
 	private static readonly Regex AsusInstance = new Regex(
 		"^" + Regex.Escape(PciPrefix) + "(1F0B|1F07|1F06)" + AsusBoard + @"&REV_A1\\[^\\]+\z",
@@ -38,7 +46,7 @@ internal static class One
 		return Regex.IsMatch(match ?? "", pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 	}
 
-	public static bool BackupMatches(byte[] backup, string device)
+	public static bool BackupMatches(byte[] backup, string device, string baseHash)
 	{
 		if (backup == null || backup.Length == 0 || backup.Length > 16384)
 			return false;
@@ -46,9 +54,14 @@ internal static class One
 		var values = serializer.Deserialize<Dictionary<string, string>>(Encoding.UTF8.GetString(backup));
 		if (values == null || values.Count == 0)
 			return false;
-		return values.TryGetValue("$device", out string saved)
-			? device == SwappedDevice && saved == "MUYwNw==" // Cyridd stores []byte("1F07") as base64 JSON.
+		string expectedDevice = Convert.ToBase64String(Encoding.ASCII.GetBytes(SwappedDevice));
+		bool deviceMatches = values.TryGetValue("$device", out string savedDevice)
+			? device == SwappedDevice && savedDevice == expectedDevice
 			: device == StockDevice;
+		return deviceMatches && DpPlusHashes.ContainsKey(baseHash) &&
+			(values.TryGetValue("$vbios", out string savedHash)
+				? savedHash == Convert.ToBase64String(Encoding.ASCII.GetBytes(baseHash))
+				: baseHash == ReferenceV19);
 	}
 
 	public static bool IsAsusDisplayGpu(uint device, uint subsystem, uint revision)
@@ -57,33 +70,33 @@ internal static class One
 			subsystem == 0x88041043 && revision == 0xa1;
 	}
 
-	public static readonly Dictionary<string, string> Hashes = new Dictionary<string, string>
-	{
-		{ "V19.bin", "dfe7ed94af32ba160c79ca43cbbfd66d9cb77dbb5741d1772b27299b0f838e84" },
-		{ "V19_DPPLUS.bin", "8664544fdca8c0f7212a1a8a8cbef1bbb3e93b5a46b99ae410ea3ca595e6e4d9" },
-	};
-
 	public static string Hash(byte[] data)
 	{
 		using SHA256 sHA = SHA256.Create();
 		return BitConverter.ToString(sHA.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
 	}
 
-	public static string Identify(byte[] data)
+	private static (string Name, string BaseHash) ReadProfile(byte[] data)
 	{
-		Need(data != null && data.Length == 327168, "Thiếu V19 hoặc sai kích thước VBIOS.");
+		Need(data != null && data.Length == Segments[Segments.Length - 1], "Thiếu V19 hoặc sai kích thước VBIOS.");
 		string hash = Hash(data);
-		if (hash == Hashes[V19])
-			return V19;
-		if (hash == Hashes[Plus])
-			return Plus;
-		throw new InvalidOperationException("VBIOS hiện tại khác hai bản V19 đã xác minh.");
+		foreach (var profile in DpPlusHashes)
+		{
+			if (hash == profile.Key)
+				return (V19, profile.Key);
+			if (hash == profile.Value)
+				return (Plus, profile.Key);
+		}
+		throw new InvalidOperationException("VBIOS hiện tại khác các bản V19 đã xác minh.");
 	}
+
+	public static string Identify(byte[] data) => ReadProfile(data).Name;
+	public static string BaseHash(byte[] data) => ReadProfile(data).BaseHash;
 
 	public static byte[] ConvertProfile(byte[] current, string target)
 	{
 		Need(target == V19 || target == Plus, "Cấu hình không hợp lệ.");
-		string source = Identify(current);
+		var (source, baseHash) = ReadProfile(current);
 		if (source == target)
 			return current;
 
@@ -106,15 +119,21 @@ internal static class One
 				result[index] = Convert.ToByte(after.Substring(i, 2), 16);
 			}
 		}
-		Need(Identify(result) == target && current.Zip(result, (a, b) => a != b).Count(changed => changed) == 24, "Sai cấu trúc V19 DP++.");
-		int[] segments = { 0, 62464, 132096, 178688, 320000, 327168 };
-		for (int i = 1; i < segments.Length; i++)
+		// Only the first ROM segment contains edits. Its checksum differs by V19 variant.
+		int firstChecksum = Segments[1] - 1;
+		int firstSum = 0;
+		for (int index = 0; index < firstChecksum; index++)
+			firstSum += result[index];
+		result[firstChecksum] = (byte)((-firstSum) & 0xff);
+		for (int i = 1; i < Segments.Length; i++)
 		{
 			int sum = 0;
-			for (int j = segments[i - 1]; j < segments[i]; j++)
+			for (int j = Segments[i - 1]; j < Segments[i]; j++)
 				sum += result[j];
 			Need(sum % 256 == 0, "Sai checksum V19.");
 		}
+		string targetHash = target == V19 ? baseHash : DpPlusHashes[baseHash];
+		Need(Hash(result) == targetHash && current.Zip(result, (a, b) => a != b).Count(changed => changed) == 24, "Sai cấu trúc V19 DP++.");
 		return result;
 	}
 
