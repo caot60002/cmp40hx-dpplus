@@ -13,14 +13,14 @@ internal sealed class MainWindow : Form
 
     public MainWindow()
     {
-        Text = "CMP 40HX DP++  •  v1.1.0";
+        Text = "CMP 40HX DP++  •  v" + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = false;
-        ClientSize = new Size(556, 406);
+        ClientSize = new Size(556, 455);
         BackColor = Color.White;
         ForeColor = Color.FromArgb(25, 41, 54);
 
@@ -36,6 +36,7 @@ internal sealed class MainWindow : Form
         limited = AddButton("Limited 16–235", 22, 315, () => ChangeRange(RgbRange.Limited));
         full = AddButton("Full 0–255", 284, 315, () => ChangeRange(RgbRange.Full));
         AddLabel("Chọn dải màu theo bảng kiểm tra đi kèm. Màn hình có thể chớp.", 360, 32);
+        AddButton("Xem chẩn đoán Cyridd", 22, 397, ShowCyriddReport).Enabled = true;
         Shown += (s, e) => RefreshState();
     }
 
@@ -131,5 +132,40 @@ internal sealed class MainWindow : Form
     {
         using var output = new RgbRange();
         output.Apply(range);
+    }
+
+    private void ShowCyriddReport()
+    {
+        RefreshState();
+        using var dialog = new Form
+        {
+            Text = "Chẩn đoán Cyridd",
+            ClientSize = new Size(730, 485),
+            MinimumSize = new Size(460, 300),
+            StartPosition = FormStartPosition.CenterParent,
+            ShowInTaskbar = false,
+            Font = Font
+        };
+        var summary = new Label
+        {
+            Text = "Trạng thái hiện tại\r\n" + profile.Text + "\r\n" + rgb.Text
+                + "\r\n\r\nBáo cáo đã lưu của Cyridd có thể thuộc lần khởi động trước.",
+            Dock = DockStyle.Top,
+            Height = 125,
+            Padding = new Padding(12, 8, 12, 8)
+        };
+        var report = new TextBox
+        {
+            Text = CyriddReport.ReadLatest(),
+            Dock = DockStyle.Fill,
+            Multiline = true,
+            ReadOnly = true,
+            ScrollBars = ScrollBars.Both,
+            WordWrap = false,
+            Font = new Font(FontFamily.GenericMonospace, 10)
+        };
+        dialog.Controls.Add(report);
+        dialog.Controls.Add(summary);
+        dialog.ShowDialog(this);
     }
 }
