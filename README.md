@@ -1,5 +1,7 @@
 # CMP 40HX DP++ trên Windows
 
+[![Trạng thái build Windows trên main](https://github.com/caot60002/cmp40hx-dpplus/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/caot60002/cmp40hx-dpplus/actions/workflows/windows.yml)
+
 Chuyển ASUS CMP 40HX sang cấu hình DP++ để dùng cáp DisplayPort → HDMI thụ động ở cổng J1. Công cụ đi kèm kiểm tra và chỉnh dải RGB khi hình bị mất chi tiết ở cả vùng tối và vùng sáng.
 
 **[Tải bản phát hành mới nhất](https://github.com/caot60002/cmp40hx-dpplus/releases/latest)** · [Bản v1.0.0 cho 1F0B](https://github.com/caot60002/cmp40hx-dpplus/releases/tag/v1.0.0)
@@ -70,9 +72,17 @@ Sử dụng Visual Studio 2022 Build Tools có C# 12 và .NET Framework 4.8.1 De
 
 Tệp thực thi nằm ở `bin\Release\CMP40HX-DPPlus.exe`. Khi chạy, ứng dụng kiểm tra SHA-256 của V19 đang dùng, áp dụng [bảng thay đổi](dpplus.patch) theo chiều bật hoặc khôi phục, rồi đối chiếu SHA-256 và checksum của 5 phân đoạn trước khi ghi. Hai cấu hình khác nhau đúng 24 byte.
 
-Sau khi build, chạy `.\pack.ps1` để tạo ZIP Windows x64, EXE và tệp SHA-256 trong `bin\dist`. GitHub Actions kiểm tra dữ liệu backup theo ID và hash trước khi đăng artifact ở mỗi PR và mỗi lần cập nhật `main`. Tag phiên bản mới dạng `v1.2.1` tạo một GitHub Release dạng nháp để xem trước rồi phát hành.
+Sau khi build, chạy `.\pack.ps1` để tạo ZIP Windows x64, EXE và tệp SHA-256 trong `bin\dist`.
 
 Để kiểm tra độc lập với Python 3.9 trở lên, chạy `.\build.ps1 -V19 "D:\VBIOS\V19.bin"` với đường dẫn tệp của bạn. [prepare_images.py](prepare_images.py) sẽ tạo hai tệp tham chiếu trong `obj\profiles`.
+
+## CI/CD trên GitHub Actions
+
+[Workflow Windows build and release](.github/workflows/windows.yml) chạy khi mở hoặc cập nhật PR vào `main`, khi đẩy commit lên `main` và khi đẩy tag dạng `vX.Y.Z`.
+
+1. Build ứng dụng trên Windows rồi chạy [kiểm thử tương thích V19](tests/verify-v19.ps1).
+2. Đóng gói ZIP, EXE và tệp SHA-256 vào artifact `CMP40HX-DPPlus-windows-x64`. Tải artifact từ mục **Artifacts** của lần chạy thành công. [Các lần chạy](https://github.com/caot60002/cmp40hx-dpplus/actions/workflows/windows.yml)
+3. Với tag phiên bản, workflow đối chiếu tag với phiên bản EXE. Nếu khớp và build thành công, workflow tạo GitHub Release nháp kèm các tệp đã đóng gói. Maintainer công bố bản nháp để người dùng tải từ trang Releases.
 
 ## Nguồn
 
